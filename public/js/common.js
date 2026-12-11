@@ -180,7 +180,6 @@ window.renderTeam = function (filterValue, delay = 0) {
                             <h2>${member.name}</h2>
                             <div class="card-role"><div class="role-dot"></div>${member.role || 'Web Dev and AI/ML'}</div>
                             <p class="dev-batch-label">${batchDisplay}</p>
-                            <div class="dev-flip-cue"><span>⟳</span> INVERT MANIFOLD</div>
                         </div>
                     </div>
                     <div class="card-back">
@@ -192,16 +191,11 @@ window.renderTeam = function (filterValue, delay = 0) {
                             <div class="dev-bezel"></div>
                         </div>
                         <div class="dev-hud-corners"><span></span><span></span><span></span><span></span></div>
-                        <div class="dev-telemetry">
-                            <span><i class="dev-telemetry-dot"></i>LORENZ // σ10 ρ28</span>
-                            <span class="dev-telemetry-coords">λ +0.906</span>
-                        </div>
                         <div class="dev-back-content">
                             <div class="dev-reveal-tag">
                                 <span>◈</span> SITE ARCHITECT
                             </div>
                             <h2 class="dev-reveal-title" data-final-text="This website is developed by This guy!">This website is developed by This guy!</h2>
-                            <div class="dev-attractor-caption">CHAOS ATTRACTOR · PHASE LOCKED</div>
                             <div class="social-links dev-social-links">
                                 <a href="${member.linkedin || 'https://www.linkedin.com/in/saswat-mohanty-0a4549331/'}" target="_blank" rel="noopener">
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.2a1.62 1.62 0 1 0 1.62 1.62A1.62 1.62 0 0 0 7.83 6.2Z"/></svg>
@@ -279,7 +273,7 @@ window.initDevCard = function (cardEl) {
     const frontCoordsEl = cardEl.querySelector('.card-front .dev-telemetry-coords');
     const backTitleEl = cardEl.querySelector('.dev-reveal-title');
     const flashes = cardEl.querySelectorAll('.dev-aperture-flash');
-    const backStaggerEls = cardEl.querySelectorAll('.dev-reveal-tag, .dev-reveal-title, .dev-attractor-caption, .dev-social-links a');
+    const backStaggerEls = cardEl.querySelectorAll('.dev-reveal-tag, .dev-reveal-title, .dev-social-links a');
 
     if (!cardInner || !frontCtx || !backCtx) return;
 
