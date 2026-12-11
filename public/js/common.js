@@ -29,6 +29,7 @@ window.fetchTeam = async function () {
 window.renderTeam = function (filterValue, delay = 0) {
     const grid = document.getElementById('team-grid');
     if (!grid) return;
+    if (window.cleanupDevCard) window.cleanupDevCard();
 
     // Only kill card-specific triggers, never the team footer trigger or crystal footer trigger
     if (typeof ScrollTrigger !== 'undefined') {
@@ -158,43 +159,59 @@ window.renderTeam = function (filterValue, delay = 0) {
 
             if (isSaswatDev) {
                 card.innerHTML = `
-                <div class="card-inner" onclick="this.parentElement.classList.toggle('flipped')">
+                <div class="card-inner">
                     <div class="card-front">
-                        <div class="dev-glitch-bg">
-                            <div class="dev-glitch-layer dev-glitch-base"></div>
-                            <div class="dev-glitch-layer dev-glitch-slice-red"></div>
-                            <div class="dev-glitch-layer dev-glitch-slice-cyan"></div>
-                            <div class="dev-glitch-scanlines"></div>
-                            <div class="dev-glitch-beam"></div>
+                        <div class="dev-surface-clip">
+                            <div class="dev-micro-grid"></div>
+                            <canvas class="dev-math-canvas" data-face="front"></canvas>
+                            <div class="dev-fresnel-sheen"></div>
+                            <div class="dev-aperture-flash"></div>
+                            <div class="dev-bezel"></div>
                         </div>
-                        ${avatarHtml}
-                        <h2>${member.name}</h2>
-                        ${tagHtml}
-                        <div class="card-role"><div class="role-dot"></div>${member.role || 'Web Dev and AI/ML'}</div>
-                        <p style="margin-top: 0.6rem;">${batchDisplay}</p>
-                        <div class="dev-flip-hint">&lt; CLICK TO FLIP &gt;</div>
+                        <div class="dev-hud-corners"><span></span><span></span><span></span><span></span></div>
+                        <div class="dev-telemetry">
+                            <span><i class="dev-telemetry-dot"></i>SYS // ARCHITECT</span>
+                            <span class="dev-telemetry-coords">θ 00.0° · φ 00.0°</span>
+                        </div>
+                        <div class="dev-avatar-stage">
+                            ${avatarHtml}
+                        </div>
+                        <div class="dev-front-content">
+                            <h2>${member.name}</h2>
+                            <div class="card-role"><div class="role-dot"></div>${member.role || 'Web Dev and AI/ML'}</div>
+                            <p class="dev-batch-label">${batchDisplay}</p>
+                            <div class="dev-flip-cue"><span>⟳</span> INVERT MANIFOLD</div>
+                        </div>
                     </div>
                     <div class="card-back">
-                        <div class="dev-glitch-bg">
-                            <div class="dev-glitch-layer dev-glitch-base"></div>
-                            <div class="dev-glitch-layer dev-glitch-slice-red"></div>
-                            <div class="dev-glitch-layer dev-glitch-slice-cyan"></div>
-                            <div class="dev-glitch-scanlines"></div>
-                            <div class="dev-glitch-beam"></div>
+                        <div class="dev-surface-clip">
+                            <div class="dev-micro-grid"></div>
+                            <canvas class="dev-math-canvas" data-face="back"></canvas>
+                            <div class="dev-fresnel-sheen"></div>
+                            <div class="dev-aperture-flash"></div>
+                            <div class="dev-bezel"></div>
                         </div>
-                        <div class="dev-reveal-tag">
-                            <span class="terminal-caret">&gt;_</span> DEVELOPER
+                        <div class="dev-hud-corners"><span></span><span></span><span></span><span></span></div>
+                        <div class="dev-telemetry">
+                            <span><i class="dev-telemetry-dot"></i>LORENZ // σ10 ρ28</span>
+                            <span class="dev-telemetry-coords">λ +0.906</span>
                         </div>
-                        <h2 class="dev-reveal-title">This website is developed by This guy!</h2>
-                        <div class="social-links dev-social-links">
-                            <a href="${member.linkedin || 'https://www.linkedin.com/in/saswat-mohanty-0a4549331/'}" target="_blank" onclick="event.stopPropagation()">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.2a1.62 1.62 0 1 0 1.62 1.62A1.62 1.62 0 0 0 7.83 6.2Z"/></svg>
-                                LinkedIn
-                            </a>
-                            <a href="${member.github || 'https://github.com/SazWhatician'}" target="_blank" onclick="event.stopPropagation()">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2Z"/></svg>
-                                GitHub
-                            </a>
+                        <div class="dev-back-content">
+                            <div class="dev-reveal-tag">
+                                <span>◈</span> SITE ARCHITECT
+                            </div>
+                            <h2 class="dev-reveal-title" data-final-text="This website is developed by This guy!">This website is developed by This guy!</h2>
+                            <div class="dev-attractor-caption">CHAOS ATTRACTOR · PHASE LOCKED</div>
+                            <div class="social-links dev-social-links">
+                                <a href="${member.linkedin || 'https://www.linkedin.com/in/saswat-mohanty-0a4549331/'}" target="_blank" rel="noopener">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.2a1.62 1.62 0 1 0 1.62 1.62A1.62 1.62 0 0 0 7.83 6.2Z"/></svg>
+                                    LinkedIn
+                                </a>
+                                <a href="${member.github || 'https://github.com/SazWhatician'}" target="_blank" rel="noopener">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2Z"/></svg>
+                                    GitHub
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>`;
@@ -217,6 +234,9 @@ window.renderTeam = function (filterValue, delay = 0) {
                 </div>`;
             }
             grid.appendChild(card);
+            if (isSaswatDev && window.initDevCard) {
+                window.initDevCard(card);
+            }
         });
 
         gsap.fromTo(".team-card-wrapper", { autoAlpha: 0, y: 40, scale: 0.95 }, {
@@ -234,6 +254,639 @@ window.renderTeam = function (filterValue, delay = 0) {
             ScrollTrigger.refresh();
         }
     }, 100);
+};
+
+// --- MATHEMATICAL SPECIAL DEV CARD ENGINE ---
+window._devCardCleanupFn = null;
+
+window.cleanupDevCard = function () {
+    if (typeof window._devCardCleanupFn === 'function') {
+        window._devCardCleanupFn();
+        window._devCardCleanupFn = null;
+    }
+};
+
+window.initDevCard = function (cardEl) {
+    window.cleanupDevCard();
+    if (!cardEl || typeof gsap === 'undefined') return;
+
+    const cardInner = cardEl.querySelector('.card-inner');
+    const frontCanvas = cardEl.querySelector('canvas[data-face="front"]');
+    const backCanvas = cardEl.querySelector('canvas[data-face="back"]');
+    const frontCtx = frontCanvas ? frontCanvas.getContext('2d') : null;
+    const backCtx = backCanvas ? backCanvas.getContext('2d') : null;
+    const avatarEl = cardEl.querySelector('.dev-avatar');
+    const frontCoordsEl = cardEl.querySelector('.card-front .dev-telemetry-coords');
+    const backTitleEl = cardEl.querySelector('.dev-reveal-title');
+    const flashes = cardEl.querySelectorAll('.dev-aperture-flash');
+    const backStaggerEls = cardEl.querySelectorAll('.dev-reveal-tag, .dev-reveal-title, .dev-attractor-caption, .dev-social-links a');
+
+    if (!cardInner || !frontCtx || !backCtx) return;
+
+    const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // ~2.399963 rad
+    const PHI = (1 + Math.sqrt(5)) / 2;
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 1. Canvas Sizing & Avatar Center Lock
+    let width = cardEl.offsetWidth || 300;
+    let height = cardEl.offsetHeight || 380;
+    let avatarCx = width * 0.5;
+    let avatarCy = height * 0.32;
+    let avatarR = 67;
+
+    function measureGeometry() {
+        width = cardEl.offsetWidth || 300;
+        height = cardEl.offsetHeight || 380;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        [frontCanvas, backCanvas].forEach(c => {
+            c.width = Math.round(width * dpr);
+            c.height = Math.round(height * dpr);
+        });
+        frontCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        backCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (avatarEl) {
+            const stageEl = avatarEl.closest('.dev-avatar-stage');
+            const avW = avatarEl.offsetWidth;
+            const avH = avatarEl.offsetHeight;
+            if (avW > 0 && stageEl) {
+                const lx = stageEl.offsetLeft + avatarEl.offsetLeft + avW * 0.5;
+                const ly = stageEl.offsetTop + avatarEl.offsetTop + avH * 0.5;
+                const persp = 1400 / (1400 - 38);
+                avatarCx = width * 0.5 + (lx - width * 0.5) * persp;
+                avatarCy = height * 0.5 + (ly - height * 0.5) * persp;
+                avatarR = (avW * 0.5) * persp;
+            } else {
+                avatarCx = width * 0.5;
+                avatarCy = height * 0.31;
+                avatarR = width < 220 ? 36 : 67;
+            }
+        }
+    }
+    measureGeometry();
+
+    let resizeObserver = null;
+    if (typeof ResizeObserver !== 'undefined') {
+        resizeObserver = new ResizeObserver(measureGeometry);
+        resizeObserver.observe(cardEl);
+    }
+
+    // 2. Second-Order Damped Harmonic Oscillator State (Tilt + Pointer)
+    const phys = {
+        rx: 0, ry: 0, vx: 0, vy: 0,
+        targetRx: 0, targetRy: 0,
+        mx: 0, my: 0, targetMx: 0, targetMy: 0,
+        hover: 0, isHovering: false,
+        omega: 11.5, // natural frequency (rad/s)
+        zeta: 0.68   // slightly underdamped for tactile micro-settle
+    };
+
+    // Flip & visual impulse proxy (animated by GSAP)
+    const fx = {
+        flipY: 0,
+        flipX: 0,
+        flipZ: 0,
+        liftZ: 0,
+        scale: 1,
+        coil: 0,        // contracts Superformula during anticipation
+        shockRadius: 0, // radial singularity ring
+        shockAlpha: 0,
+        isFlipped: false,
+        showingBack: false,
+        isFlipping: false
+    };
+
+    // 3. Real-Time 3D Lorenz Strange Attractor Initialization (σ=10, ρ=28, β=8/3)
+    const SIGMA = 10, RHO = 28, BETA = 8 / 3, LDT = 0.0062;
+    const LORENZ_LEN = 540;
+    const lorenzPts = [];
+    let lx = 0.1, ly = 0.0, lz = 0.0;
+
+    function stepLorenz() {
+        // 4th-order Runge-Kutta (RK4) for crisp manifold stability
+        const f = (x, y, z) => [SIGMA * (y - x), x * (RHO - z) - y, x * y - BETA * z];
+        const k1 = f(lx, ly, lz);
+        const k2 = f(lx + 0.5 * LDT * k1[0], ly + 0.5 * LDT * k1[1], lz + 0.5 * LDT * k1[2]);
+        const k3 = f(lx + 0.5 * LDT * k2[0], ly + 0.5 * LDT * k2[1], lz + 0.5 * LDT * k2[2]);
+        const k4 = f(lx + LDT * k3[0], ly + LDT * k3[1], lz + LDT * k3[2]);
+        lx += (LDT / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+        ly += (LDT / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+        lz += (LDT / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
+        return { x: lx, y: ly, z: lz - 25 }; // center butterfly wings on origin
+    }
+
+    for (let i = 0; i < 320; i++) stepLorenz(); // burn-in onto attractor
+    for (let i = 0; i < LORENZ_LEN; i++) lorenzPts.push(stepLorenz());
+
+    // 4. Gielis Superformula Evaluator
+    function superformula(phi, m, n1, n2, n3) {
+        const a = Math.pow(Math.abs(Math.cos((m * phi) * 0.25)), n2);
+        const b = Math.pow(Math.abs(Math.sin((m * phi) * 0.25)), n3);
+        const sum = a + b;
+        return sum === 0 ? 0 : Math.pow(sum, -1 / n1);
+    }
+
+    // 5. Analytical Damped Cosine Ease (C1 continuous, exact 0 -> 1 with 6.6% settle)
+    function dampedHarmonicEase(t) {
+        if (t <= 0) return 0;
+        if (t >= 1) return 1;
+        return 1 - Math.exp(-5.5 * t) * Math.cos(2.5 * Math.PI * t) * (1 - t);
+    }
+
+    // 6. Deterministic Trigonometric Phase-Decode Reveal for Back Headline
+    let decodeTween = null;
+    const MATH_GLYPHS = 'ΣΔΩΦλ∂πθ01';
+    function runPhaseDecode() {
+        if (!backTitleEl) return;
+        const targetText = backTitleEl.getAttribute('data-final-text') || backTitleEl.textContent;
+        if (decodeTween) decodeTween.kill();
+        if (reducedMotion) {
+            backTitleEl.textContent = targetText;
+            return;
+        }
+        const proxy = { p: 0 };
+        const len = targetText.length;
+        decodeTween = gsap.to(proxy, {
+            p: 1,
+            duration: 0.78,
+            ease: 'power2.out',
+            onUpdate: () => {
+                let out = '';
+                const waveFront = proxy.p * (len + 7);
+                for (let i = 0; i < len; i++) {
+                    const ch = targetText[i];
+                    if (ch === ' ') {
+                        out += ' ';
+                        continue;
+                    }
+                    const d = waveFront - i;
+                    if (d >= 5) {
+                        out += ch;
+                    } else if (d > 0) {
+                        const idx = Math.floor(Math.abs(Math.sin(i * 12.9898 + proxy.p * 38.0)) * MATH_GLYPHS.length);
+                        out += MATH_GLYPHS[idx];
+                    } else {
+                        out += '·';
+                    }
+                }
+                backTitleEl.textContent = out;
+            },
+            onComplete: () => {
+                backTitleEl.textContent = targetText;
+            }
+        });
+    }
+
+    // 7. Signature Helical Gimbal Flip (3-Stage GSAP Timeline)
+    let flipTl = null;
+    function triggerHelicalFlip() {
+        const toBack = !fx.isFlipped;
+        fx.isFlipped = toBack;
+        fx.isFlipping = true;
+        cardEl.classList.add('is-elevated');
+
+        if (flipTl) flipTl.kill();
+        if (decodeTween) decodeTween.kill();
+
+        const isMobile = window.innerWidth <= 640;
+        const zLift = isMobile ? 55 : 118;
+        const dir = toBack ? 1 : -1;
+        const startY = fx.flipY;
+        const endY = toBack ? 180 : 0;
+
+        if (reducedMotion) {
+            fx.showingBack = toBack;
+            cardEl.classList.toggle('is-flipped', toBack);
+            gsap.to(fx, {
+                flipY: endY,
+                duration: 0.45,
+                ease: 'power2.inOut',
+                onComplete: () => {
+                    fx.isFlipping = false;
+                    if (!phys.isHovering) cardEl.classList.remove('is-elevated');
+                }
+            });
+            return;
+        }
+
+        // Pre-hide back elements for kinetic cascade
+        if (toBack) {
+            gsap.set(backStaggerEls, { opacity: 0, y: 16 });
+        }
+
+        flipTl = gsap.timeline({
+            onComplete: () => {
+                fx.isFlipping = false;
+                if (!phys.isHovering) cardEl.classList.remove('is-elevated');
+            }
+        });
+
+        // STAGE 1: Coil & Counter-Torque Anticipation (0.00s -> 0.16s)
+        flipTl.to(fx, {
+            flipY: startY - dir * 16,
+            flipX: 7 * dir,
+            flipZ: -3.2 * dir,
+            liftZ: -44,
+            scale: 0.945,
+            coil: 1,
+            duration: 0.16,
+            ease: 'power2.inOut'
+        }, 0);
+
+        // STAGE 2: Helical Gimbal Inversion through 90° Singularity (0.16s -> 0.68s)
+        flipTl.to(fx, {
+            flipY: endY + dir * 13,
+            flipX: -12 * dir,
+            flipZ: 6.2 * dir,
+            duration: 0.52,
+            ease: 'expo.inOut'
+        }, 0.16);
+
+        // Parabolic Z-Arc peaking right at the 90° singularity
+        flipTl.to(fx, {
+            keyframes: [
+                { liftZ: zLift, scale: 1.075, duration: 0.26, ease: 'power2.out' },
+                { liftZ: 18, scale: 1.015, duration: 0.26, ease: 'power2.in' }
+            ]
+        }, 0.16);
+
+        // Exact 90° Singularity Event: Face Switch + Shockwave + Fresnel Aperture Sweep
+        flipTl.call(() => {
+            fx.showingBack = toBack;
+            cardEl.classList.toggle('is-flipped', toBack);
+            fx.shockRadius = 0.08;
+            fx.shockAlpha = 1;
+            gsap.to(fx, { shockRadius: 1.55, shockAlpha: 0, duration: 0.72, ease: 'power3.out' });
+
+            gsap.fromTo(flashes,
+                { xPercent: -130, opacity: 0.95 },
+                { xPercent: 140, opacity: 0, duration: 0.52, ease: 'power2.out' }
+            );
+        }, null, 0.42);
+
+        // STAGE 3: Analytical Damped Cosine Landing (0.68s -> 1.18s)
+        flipTl.to(fx, {
+            flipY: endY,
+            flipX: 0,
+            flipZ: 0,
+            liftZ: 0,
+            scale: 1,
+            coil: 0,
+            duration: 0.52,
+            ease: dampedHarmonicEase
+        }, 0.68);
+
+        // Kinetic Golden-Ratio Stagger + Phase-Decode on Back Reveal
+        if (toBack) {
+            flipTl.to(backStaggerEls, {
+                opacity: 1,
+                y: 0,
+                duration: 0.46,
+                stagger: 0.065,
+                ease: 'power3.out'
+            }, 0.56);
+            flipTl.call(runPhaseDecode, null, 0.58);
+        }
+    }
+
+    // 8. Canvas Renderers
+    function drawFrontCanvas(time) {
+        frontCtx.clearRect(0, 0, width, height);
+
+        const px = (phys.mx * 0.5 + 0.5) * width;
+        const py = (phys.my * 0.5 + 0.5) * height;
+        const energy = phys.hover;
+        const coilFactor = 1 - fx.coil * 0.26;
+        const baseScale = Math.min(width, height) * 0.44 * coilFactor;
+
+        // A. Nested Gielis Superformula Geodesics with Cursor Dipole Distortion
+        const m = 6;
+        const n1 = 1.65 + Math.sin(time * 0.65) * 0.35 + energy * 0.4;
+        const n2 = 1.35 + Math.cos(time * 0.65 * PHI) * 0.45;
+        const n3 = 1.35 + Math.sin(time * 0.52) * 0.45;
+
+        const layers = 4;
+        const steps = 110;
+        const sigmaSq = (width * 0.34) * (width * 0.34);
+
+        for (let l = 0; l < layers; l++) {
+            const frac = (l + 1) / layers;
+            const radius = (avatarR + 18 + frac * baseScale * 0.72) * coilFactor;
+            const rot = time * (l % 2 === 0 ? 0.14 : -0.11) + l * 0.45;
+
+            frontCtx.beginPath();
+            for (let i = 0; i <= steps; i++) {
+                const phi = (i / steps) * Math.PI * 2;
+                const sf = superformula(phi, m, n1, n2, n3);
+                const r = radius * (0.78 + 0.22 * sf);
+                let x = avatarCx + Math.cos(phi + rot) * r;
+                let y = avatarCy + Math.sin(phi + rot) * r;
+
+                // Smooth 2D Gaussian dipole attraction toward pointer
+                if (energy > 0.01) {
+                    const dx = px - x;
+                    const dy = py - y;
+                    const distSq = dx * dx + dy * dy;
+                    const pull = Math.exp(-distSq / (2 * sigmaSq)) * (16 * energy);
+                    const invDist = 1 / Math.sqrt(distSq + 90);
+                    x += dx * invDist * pull;
+                    y += dy * invDist * pull;
+                }
+
+                if (i === 0) frontCtx.moveTo(x, y);
+                else frontCtx.lineTo(x, y);
+            }
+            frontCtx.closePath();
+
+            const alpha = (0.09 + (1 - frac) * 0.16 + energy * 0.14);
+            frontCtx.strokeStyle = l === 0
+                ? `rgba(134, 239, 172, ${Math.min(0.65, alpha + 0.12)})`
+                : `rgba(43, 166, 72, ${alpha})`;
+            frontCtx.lineWidth = l === 0 ? 1.15 : 0.85;
+            frontCtx.stroke();
+        }
+
+        // B. Golden-Angle Phyllotaxis Halo (strictly outside avatar portrait)
+        const cSpread = Math.min(width, height) * 0.044 * coilFactor;
+        const cursorAngle = Math.atan2(py - avatarCy, px - avatarCx);
+
+        for (let k = 14; k < 72; k++) {
+            const r = avatarR + 9 + Math.sqrt(k - 13) * cSpread * 2.15;
+            const theta = k * GOLDEN_ANGLE + time * 0.12;
+            const wave = Math.sin(k * 0.35 - time * 2.4);
+            const rx = avatarCx + Math.cos(theta) * (r + wave * 2.2);
+            const ry = avatarCy + Math.sin(theta) * (r + wave * 2.2);
+
+            const angDiff = Math.cos(theta - cursorAngle);
+            const highlight = Math.max(0, angDiff) * energy;
+            const dotR = 0.85 + (wave * 0.5 + 0.5) * 0.75 + highlight * 1.15;
+            const alpha = 0.14 + (wave * 0.5 + 0.5) * 0.25 + highlight * 0.55;
+
+            frontCtx.beginPath();
+            frontCtx.arc(rx, ry, dotR, 0, Math.PI * 2);
+            frontCtx.fillStyle = highlight > 0.45
+                ? `rgba(167, 243, 208, ${Math.min(0.95, alpha)})`
+                : `rgba(74, 222, 128, ${Math.min(0.85, alpha)})`;
+            frontCtx.fill();
+        }
+
+        // C. Precision Orbital Vernier Caliper Ring around Avatar
+        const ringR = avatarR + 11;
+        frontCtx.save();
+        frontCtx.translate(avatarCx, avatarCy);
+        frontCtx.rotate(time * 0.22 + phys.ry * 0.03);
+
+        // Dashed outer gauge
+        frontCtx.beginPath();
+        frontCtx.setLineDash([4, 6]);
+        frontCtx.arc(0, 0, ringR, 0, Math.PI * 2);
+        frontCtx.strokeStyle = `rgba(134, 239, 172, ${0.26 + energy * 0.38})`;
+        frontCtx.lineWidth = 1;
+        frontCtx.stroke();
+        frontCtx.setLineDash([]);
+
+        // 24 calibrated radial ticks
+        for (let t = 0; t < 24; t++) {
+            const a = (t / 24) * Math.PI * 2;
+            const major = t % 6 === 0;
+            const len = major ? 6.5 : 3;
+            frontCtx.beginPath();
+            frontCtx.moveTo(Math.cos(a) * (ringR + 1.5), Math.sin(a) * (ringR + 1.5));
+            frontCtx.lineTo(Math.cos(a) * (ringR + 1.5 + len), Math.sin(a) * (ringR + 1.5 + len));
+            frontCtx.strokeStyle = major
+                ? `rgba(167, 243, 208, ${0.55 + energy * 0.4})`
+                : `rgba(74, 222, 128, ${0.22 + energy * 0.25})`;
+            frontCtx.lineWidth = major ? 1.3 : 0.8;
+            frontCtx.stroke();
+        }
+        frontCtx.restore();
+
+        // Active cursor-tracking phase arc
+        frontCtx.beginPath();
+        frontCtx.arc(avatarCx, avatarCy, ringR + 4, cursorAngle - 0.45, cursorAngle + 0.45);
+        frontCtx.strokeStyle = `rgba(167, 243, 208, ${0.35 + energy * 0.6})`;
+        frontCtx.lineWidth = 1.6;
+        frontCtx.stroke();
+
+        // Singularity shockwave ring on return flip
+        if (fx.shockAlpha > 0.01) {
+            frontCtx.beginPath();
+            frontCtx.arc(avatarCx, avatarCy, fx.shockRadius * Math.max(width, height) * 0.6, 0, Math.PI * 2);
+            frontCtx.strokeStyle = `rgba(167, 243, 208, ${fx.shockAlpha * 0.55})`;
+            frontCtx.lineWidth = 2.2 * fx.shockAlpha;
+            frontCtx.stroke();
+        }
+    }
+
+    function drawBackCanvas(time) {
+        backCtx.clearRect(0, 0, width, height);
+
+        // Advance Lorenz strange attractor 2 RK4 steps per frame
+        if (!reducedMotion) {
+            lorenzPts.shift();
+            lorenzPts.push(stepLorenz());
+            lorenzPts.shift();
+            lorenzPts.push(stepLorenz());
+        }
+
+        const cx = width * 0.5;
+        const cy = height * 0.5;
+        const scale = Math.min(width, height) * 0.0215;
+
+        // Coupled 3D rotation matrix (ambient spin + live card tilt)
+        const ay = time * 0.34 + phys.ry * 0.045;
+        const ax = 0.28 + Math.sin(time * 0.23) * 0.18 + phys.rx * 0.045;
+        const cosY = Math.cos(ay), sinY = Math.sin(ay);
+        const cosX = Math.cos(ax), sinX = Math.sin(ax);
+        const focal = 68;
+
+        const projected = new Array(LORENZ_LEN);
+        for (let i = 0; i < LORENZ_LEN; i++) {
+            const p = lorenzPts[i];
+            const x1 = p.x * cosY - p.z * sinY;
+            const z1 = p.x * sinY + p.z * cosY;
+            const y2 = p.y * cosX - z1 * sinX;
+            const z2 = p.y * sinX + z1 * cosX;
+            const persp = focal / (focal + z2 * 0.45);
+            projected[i] = {
+                x: cx + x1 * scale * persp,
+                y: cy + y2 * scale * persp,
+                d: persp
+            };
+        }
+
+        // Draw segmented luminous trajectory (tail -> head brightness gradient)
+        const segSize = 18;
+        for (let s = 0; s < LORENZ_LEN - 1; s += segSize) {
+            const end = Math.min(LORENZ_LEN - 1, s + segSize);
+            const ratio = s / LORENZ_LEN;
+            backCtx.beginPath();
+            backCtx.moveTo(projected[s].x, projected[s].y);
+            for (let i = s + 1; i <= end; i++) {
+                backCtx.lineTo(projected[i].x, projected[i].y);
+            }
+            const alpha = 0.06 + Math.pow(ratio, 1.8) * 0.48;
+            if (ratio > 0.82) {
+                backCtx.strokeStyle = `rgba(167, 243, 208, ${alpha})`;
+                backCtx.lineWidth = 1.45;
+            } else if (ratio > 0.45) {
+                backCtx.strokeStyle = `rgba(74, 222, 128, ${alpha})`;
+                backCtx.lineWidth = 1.05;
+            } else {
+                backCtx.strokeStyle = `rgba(56, 189, 248, ${alpha * 0.65})`;
+                backCtx.lineWidth = 0.8;
+            }
+            backCtx.stroke();
+        }
+
+        // 3 Luminous Phase Packets racing along the strange attractor
+        for (let p = 0; p < 3; p++) {
+            const idx = Math.floor(((time * 95 + p * 180) % LORENZ_LEN));
+            const pt = projected[idx];
+            if (!pt) continue;
+            const grad = backCtx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, 11);
+            grad.addColorStop(0, 'rgba(236, 253, 245, 0.95)');
+            grad.addColorStop(0.35, 'rgba(74, 222, 128, 0.55)');
+            grad.addColorStop(1, 'rgba(43, 166, 72, 0)');
+            backCtx.fillStyle = grad;
+            backCtx.beginPath();
+            backCtx.arc(pt.x, pt.y, 11, 0, Math.PI * 2);
+            backCtx.fill();
+        }
+
+        // Singularity shockwave ring on flip reveal
+        if (fx.shockAlpha > 0.01) {
+            backCtx.beginPath();
+            backCtx.arc(cx, cy, fx.shockRadius * Math.max(width, height) * 0.65, 0, Math.PI * 2);
+            backCtx.strokeStyle = `rgba(167, 243, 208, ${fx.shockAlpha * 0.65})`;
+            backCtx.lineWidth = 2.4 * fx.shockAlpha;
+            backCtx.stroke();
+        }
+    }
+
+    // 9. Master GSAP Ticker Loop (60fps synchronized physics + rendering)
+    let lastTime = performance.now() * 0.001;
+    let frameCount = 0;
+
+    function tick() {
+        if (!document.body.contains(cardEl)) {
+            window.cleanupDevCard();
+            return;
+        }
+        const now = performance.now() * 0.001;
+        const dt = Math.min(0.033, Math.max(0.001, now - lastTime));
+        lastTime = now;
+        frameCount++;
+
+        // Autonomous gentle Lissajous breathing when idle/mobile
+        if (!phys.isHovering && !reducedMotion) {
+            phys.targetMx = Math.sin(now * 0.55) * 0.28;
+            phys.targetMy = Math.cos(now * 0.55 * PHI) * 0.24;
+            phys.targetRx = -phys.targetMy * 4.5;
+            phys.targetRy = phys.targetMx * 4.5;
+        }
+
+        // Second-order damped harmonic oscillator integration
+        const k = phys.omega * phys.omega;
+        const c = 2 * phys.zeta * phys.omega;
+
+        const ax = k * (phys.targetRx - phys.rx) - c * phys.vx;
+        const ay = k * (phys.targetRy - phys.ry) - c * phys.vy;
+        phys.vx += ax * dt;
+        phys.vy += ay * dt;
+        phys.rx += phys.vx * dt;
+        phys.ry += phys.vy * dt;
+
+        phys.mx += (phys.targetMx - phys.mx) * Math.min(1, dt * 10);
+        phys.my += (phys.targetMy - phys.my) * Math.min(1, dt * 10);
+        phys.hover += ((phys.isHovering ? 1 : 0) - phys.hover) * Math.min(1, dt * 7);
+
+        // Update optical CSS variables (Fresnel specular & conic bezel angle)
+        const angleDeg = (Math.atan2(phys.my, phys.mx) * (180 / Math.PI) + 90).toFixed(1);
+        cardEl.style.setProperty('--mx', `${((phys.mx * 0.5 + 0.5) * 100).toFixed(1)}%`);
+        cardEl.style.setProperty('--my', `${((phys.my * 0.5 + 0.5) * 100).toFixed(1)}%`);
+        cardEl.style.setProperty('--pointer-angle', `${angleDeg}deg`);
+        cardEl.style.setProperty('--hover-energy', phys.hover.toFixed(3));
+
+        // Update live telemetry coordinates every 4 frames (zero layout thrash)
+        if (frontCoordsEl && !fx.showingBack && frameCount % 4 === 0) {
+            const tStr = (phys.rx >= 0 ? '+' : '') + phys.rx.toFixed(1);
+            const pStr = (phys.ry >= 0 ? '+' : '') + phys.ry.toFixed(1);
+            frontCoordsEl.textContent = `θ ${tStr}° · φ ${pStr}°`;
+        }
+
+        // Compose final 3D transform (tilt dampens cleanly during flip singularity)
+        const tiltWeight = fx.isFlipping ? 0.25 : 1;
+        const flipSign = fx.showingBack ? -1 : 1;
+        gsap.set(cardInner, {
+            rotationX: fx.flipX + phys.rx * tiltWeight,
+            rotationY: fx.flipY + phys.ry * tiltWeight * flipSign,
+            rotationZ: fx.flipZ,
+            z: fx.liftZ,
+            scale: fx.scale
+        });
+
+        // Render only the currently visible mathematical canvas
+        if (fx.showingBack) {
+            drawBackCanvas(now);
+        } else {
+            drawFrontCanvas(now);
+        }
+    }
+
+    gsap.ticker.add(tick);
+
+    // 10. Pointer & Click Listeners
+    function onPointerMove(e) {
+        if (e.pointerType === 'touch') return;
+        const rect = cardEl.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+        phys.isHovering = true;
+        phys.targetMx = Math.max(-1, Math.min(1, nx));
+        phys.targetMy = Math.max(-1, Math.min(1, ny));
+        phys.targetRx = -phys.targetMy * 13.5;
+        phys.targetRy = phys.targetMx * 13.5;
+    }
+
+    function onPointerEnter(e) {
+        if (e.pointerType === 'touch') return;
+        phys.isHovering = true;
+        cardEl.classList.add('is-elevated');
+        measureGeometry();
+    }
+
+    function onPointerLeave() {
+        phys.isHovering = false;
+        phys.targetRx = 0;
+        phys.targetRy = 0;
+        if (!fx.isFlipping) cardEl.classList.remove('is-elevated');
+    }
+
+    function onCardClick(e) {
+        if (e.target.closest('a')) return; // Let LinkedIn/GitHub links open cleanly
+        e.stopPropagation();
+        triggerHelicalFlip();
+    }
+
+    cardEl.addEventListener('pointermove', onPointerMove);
+    cardEl.addEventListener('pointerenter', onPointerEnter);
+    cardEl.addEventListener('pointerleave', onPointerLeave);
+    cardEl.addEventListener('click', onCardClick);
+
+    // Cleanup handle for filter switches & Barba page leaves
+    window._devCardCleanupFn = function () {
+        gsap.ticker.remove(tick);
+        if (flipTl) flipTl.kill();
+        if (decodeTween) decodeTween.kill();
+        if (resizeObserver) resizeObserver.disconnect();
+        cardEl.removeEventListener('pointermove', onPointerMove);
+        cardEl.removeEventListener('pointerenter', onPointerEnter);
+        cardEl.removeEventListener('pointerleave', onPointerLeave);
+        cardEl.removeEventListener('click', onCardClick);
+    };
 };
 
 window.initFilters = function () {
@@ -1662,6 +2315,7 @@ window.initBarba = function () {
                 afterEnter() {
                 },
                 beforeLeave() {
+                    if (window.cleanupDevCard) window.cleanupDevCard();
                     if (window.cleanupTeamLenis) window.cleanupTeamLenis();
                     if (window.cleanupTeamFooter) window.cleanupTeamFooter();
                 },
