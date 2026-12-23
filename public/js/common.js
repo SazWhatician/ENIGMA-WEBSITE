@@ -1032,52 +1032,91 @@ window.initContactPage = function (delay = 0) {
     const status = document.getElementById('form-status');
     const btn = document.getElementById('submit-btn');
 
-    if (!form) return;
+    if (!form || !status || !btn) return;
+
+    const defaultBtnText = btn.innerText.trim() || "Send";
+
+    const showStatus = (message, color) => {
+        status.textContent = message;
+        status.style.color = color;
+        gsap.to(status, { opacity: 1, duration: 0.4, ease: "power2.out" });
+    };
+
+    const resetButton = () => {
+        btn.classList.remove('animate-pulse');
+        btn.innerText = defaultBtnText;
+        btn.style.background = "";
+        btn.style.color = "";
+        btn.disabled = false;
+    };
 
     gsap.to("#contact-form", { opacity: 1, y: 0, duration: 1, ease: "power3.out", delay: delay + 0.5 });
     gsap.fromTo("#contact-title", { x: -50, opacity: 0 }, { x: 0, opacity: 1, duration: 1, ease: "power3.out", delay: delay + 0.2 });
     gsap.fromTo("#contact-sub", { opacity: 0 }, { opacity: 1, duration: 1, ease: "power3.out", delay: delay + 0.4 });
 
-    form.onsubmit = function (e) {
+    form.onsubmit = async function (e) {
         e.preventDefault();
+
+        const formData = new FormData(this);
+        const payload = {
+            user_name: (formData.get('user_name') || '').toString().trim(),
+            user_email: (formData.get('user_email') || '').toString().trim(),
+            message: (formData.get('message') || '').toString().trim()
+        };
+
+        if (!payload.user_name || !payload.user_email || !payload.message) {
+            showStatus("Please fill in all fields.", "#ff5f56");
+            return;
+        }
+
+        gsap.to(status, { opacity: 0, duration: 0.15 });
         gsap.to(btn, { scale: 0.95, duration: 0.1, yoyo: true, repeat: 1 });
-        btn.innerText = "ENCRYPTING DATA...";
+        btn.innerText = "TRANSMITTING...";
         btn.classList.add('animate-pulse');
         btn.disabled = true;
 
-        const formData = new FormData(this);
-        const object = Object.fromEntries(formData);
-        fetch("/api/contact", {
-            method: "POST",
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-            },
-            body: JSON.stringify(object)
-        })
-            .then(res => {
-                if (!res.ok) throw new Error("Server transmission error");
-                return res.json();
-            })
-            .then(() => {
-                btn.classList.remove('animate-pulse');
-                let tl = gsap.timeline();
-                tl.to(btn, { opacity: 0, duration: 0.2 })
-                    .call(() => {
-                        btn.innerText = "TRANSMISSION SUCCESSFUL";
-                        btn.style.background = "#2BA648";
-                        btn.style.color = "#000";
-                        form.reset();
-                    })
-                    .to(btn, { opacity: 1, duration: 0.4, ease: "power2.out" })
-                    .to(status, { opacity: 1, text: "Data received by ENIGMA mainframe.", color: "#2BA648", duration: 0.5 });
-            })
-            .catch((error) => {
-                btn.classList.remove('animate-pulse');
-                btn.innerText = "SYSTEM FAILURE - RETRY";
-                btn.disabled = false;
-                gsap.to(status, { opacity: 1, text: "Transmission failed. Connection lost.", color: "red", duration: 0.5 });
+        try {
+            const res = await fetch("/api/contact", {
+                method: "POST",
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(payload)
             });
+
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                throw new Error(data.error || "Server transmission error.");
+            }
+
+            btn.classList.remove('animate-pulse');
+            gsap.timeline()
+                .to(btn, { opacity: 0, duration: 0.2 })
+                .call(() => {
+                    btn.innerText = "TRANSMISSION SUCCESSFUL";
+                    btn.style.background = "#2BA648";
+                    btn.style.color = "#000";
+                    form.reset();
+                })
+                .to(btn, { opacity: 1, duration: 0.4, ease: "power2.out" });
+
+            showStatus(
+                data.emailSent
+                    ? "Data received by ENIGMA mainframe."
+                    : "Message saved. Email notification is currently unavailable.",
+                "#2BA648"
+            );
+
+            setTimeout(() => {
+                if (btn.disabled) resetButton();
+            }, 4000);
+        } catch (error) {
+            btn.classList.remove('animate-pulse');
+            btn.innerText = "SYSTEM FAILURE - RETRY";
+            btn.disabled = false;
+            showStatus(error.message || "Transmission failed. Connection lost.", "#ff5f56");
+        }
     };
 };
 
