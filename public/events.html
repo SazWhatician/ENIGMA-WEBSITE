@@ -1397,6 +1397,620 @@
             color: #2BA648 !important;
             text-shadow: 0 0 10px rgba(43, 166, 72, 0.8), 0 0 20px rgba(43, 166, 72, 0.4);
         }
+
+        /* ========================================================
+           EVENT ARCHIVE MENU (MATCHING BLOG ARCHIVE DESIGN SYSTEM)
+           ======================================================== */
+        .event-archive-section {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            background: radial-gradient(circle at center, #121412 0%, #050505 100%);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 6rem 1.5rem 7rem;
+            overflow-x: clip;
+        }
+
+        .event-archive-glow {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at top right, rgba(43, 166, 72, 0.1), transparent 52%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .event-archive-inner {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .event-archive-header {
+            display: flex;
+            flex-direction: column;
+            gap: 1.75rem;
+            margin-bottom: 2.5rem;
+        }
+
+        @media (min-width: 900px) {
+            .event-archive-header {
+                flex-direction: row;
+                align-items: flex-end;
+                justify-content: space-between;
+            }
+        }
+
+        .event-archive-tag {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 0.72rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.55);
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            margin-bottom: 0.65rem;
+        }
+
+        .event-archive-tag-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #2BA648;
+            box-shadow: 0 0 10px rgba(43, 166, 72, 0.8);
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .event-archive-title {
+            font-family: 'Syncopate', sans-serif;
+            font-size: clamp(1.9rem, 4vw, 3rem);
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: #fff;
+            margin: 0;
+            line-height: 1.1;
+        }
+
+        .event-archive-sub {
+            font-family: 'Host Grotesk', sans-serif;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 0.6rem;
+            max-width: 520px;
+            line-height: 1.5;
+        }
+
+        .event-archive-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: flex-start;
+            width: 100%;
+        }
+
+        @media (min-width: 900px) {
+            .event-archive-actions {
+                width: auto;
+                align-items: flex-end;
+            }
+        }
+
+        .event-archive-search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            min-width: 240px;
+            max-width: 340px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 50px;
+            padding: 0.6rem 1.15rem;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .event-archive-search-box:focus-within {
+            border-color: #2BA648;
+            background: rgba(43, 166, 72, 0.06);
+            box-shadow: 0 0 20px rgba(43, 166, 72, 0.25);
+        }
+
+        .event-archive-search-box .search-icon {
+            color: rgba(255, 255, 255, 0.42);
+            margin-right: 0.6rem;
+            flex-shrink: 0;
+            width: 15px;
+            height: 15px;
+        }
+
+        .event-archive-search-box input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-family: 'Host Grotesk', sans-serif;
+            font-size: 0.85rem;
+            letter-spacing: 0.08em;
+            width: 100%;
+        }
+
+        .event-archive-search-box input::placeholder {
+            color: rgba(255, 255, 255, 0.35);
+            font-size: 0.72rem;
+            letter-spacing: 1.5px;
+        }
+
+        .event-search-clear-btn {
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0 0.2rem;
+            line-height: 1;
+            display: none;
+            transition: color 0.2s ease;
+        }
+
+        .event-search-clear-btn:hover {
+            color: #2BA648;
+        }
+
+        .event-filters-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+            font-family: 'Syncopate', sans-serif;
+            position: relative;
+            isolation: isolate;
+        }
+
+        .event-filter-active-pill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #2BA648, #1a7a33);
+            box-shadow: 0 0 22px rgba(43, 166, 72, 0.45);
+            z-index: 0;
+            pointer-events: none;
+            will-change: transform, width, height;
+        }
+
+        .event-filter-btn {
+            position: relative;
+            z-index: 1;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: rgba(255, 255, 255, 0.55);
+            padding: 0.52rem 1.35rem;
+            font-size: 0.7rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: border-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            outline: none;
+            min-height: 36px;
+        }
+
+        .event-filter-btn:hover {
+            border-color: rgba(43, 166, 72, 0.55);
+            color: #fff;
+        }
+
+        .event-filter-btn:focus-visible {
+            outline: 2px solid #2BA648;
+            outline-offset: 2px;
+        }
+
+        .event-filter-btn.active {
+            background: transparent;
+            border-color: transparent;
+            color: #000;
+            font-weight: 700;
+        }
+
+        .event-archive-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            min-height: 180px;
+        }
+
+        .event-archive-row {
+            --rmx: 50%;
+            --rmy: 50%;
+            width: 100%;
+            text-align: left;
+            font: inherit;
+            display: grid;
+            grid-template-columns: 140px 1fr 190px;
+            align-items: center;
+            gap: 2rem;
+            padding: 1.65rem 2rem;
+            background: rgba(13, 15, 13, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            color: inherit;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                        box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .event-archive-row::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: #2BA648;
+            opacity: 0;
+            transform: scaleY(0.4);
+            transition: all 0.35s ease;
+        }
+
+        .event-archive-row::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                380px circle at var(--rmx) var(--rmy),
+                rgba(43, 166, 72, 0.14),
+                transparent 65%
+            );
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+        }
+
+        .event-archive-row:hover,
+        .event-archive-row:focus-visible {
+            background: rgba(18, 22, 18, 0.88);
+            border-color: rgba(43, 166, 72, 0.4);
+            transform: translateY(-3px) translateX(4px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7), 0 0 25px rgba(43, 166, 72, 0.12);
+            outline: none;
+        }
+
+        .event-archive-row:hover::before,
+        .event-archive-row:focus-visible::before {
+            opacity: 1;
+            transform: scaleY(1);
+        }
+
+        .event-archive-row:hover::after {
+            opacity: 1;
+        }
+
+        .event-row-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .event-row-num {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.25);
+            transition: color 0.3s ease;
+        }
+
+        .event-archive-row:hover .event-row-num {
+            color: #2BA648;
+        }
+
+        .event-row-date {
+            font-family: 'Host Grotesk', sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.48);
+            text-transform: uppercase;
+        }
+
+        .event-row-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            position: relative;
+            z-index: 1;
+            min-width: 0;
+        }
+
+        .event-row-badges {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .event-row-status-pill {
+            font-family: 'Host Grotesk', sans-serif;
+            font-size: 0.68rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 0.22rem 0.72rem;
+            border-radius: 12px;
+            background: rgba(43, 166, 72, 0.12);
+            border: 1px solid rgba(43, 166, 72, 0.32);
+            color: #2BA648;
+            font-weight: 600;
+        }
+
+        .event-row-year-tag {
+            font-family: 'Host Grotesk', sans-serif;
+            font-size: 0.74rem;
+            color: rgba(255, 255, 255, 0.45);
+            letter-spacing: 0.08em;
+        }
+
+        .event-row-title {
+            font-family: 'Host Grotesk', sans-serif;
+            font-size: clamp(1.2rem, 1.9vw, 1.55rem);
+            font-weight: 600;
+            line-height: 1.25;
+            color: #fff;
+            margin: 0;
+            text-transform: none;
+            transition: color 0.3s ease;
+        }
+
+        .event-archive-row:hover .event-row-title {
+            color: #2BA648;
+        }
+
+        .event-row-summary {
+            font-family: 'Host Grotesk', sans-serif;
+            font-size: 0.92rem;
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.5;
+            margin: 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .event-row-visual {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 1.4rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .event-row-thumb-box {
+            width: 112px;
+            height: 72px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #000;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
+        }
+
+        .event-row-thumb-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.8) contrast(1.05);
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s ease;
+        }
+
+        .event-archive-row:hover .event-row-thumb-img {
+            transform: scale(1.08);
+            filter: brightness(1);
+        }
+
+        .event-row-arrow-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: rgba(255, 255, 255, 0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.35s ease, border-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .event-archive-row:hover .event-row-arrow-btn {
+            background: #2BA648;
+            border-color: #2BA648;
+            color: #000;
+            box-shadow: 0 0 15px rgba(43, 166, 72, 0.5);
+        }
+
+        .event-archive-empty {
+            padding: 4.5rem 1.5rem;
+            text-align: center;
+            border: 1px dashed rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.015);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.25rem;
+        }
+
+        .event-archive-empty-text {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 0.72rem;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.45);
+            text-transform: uppercase;
+            line-height: 1.6;
+        }
+
+        .event-archive-footer-bar {
+            margin-top: 2.25rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .event-archive-count {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 0.65rem;
+            letter-spacing: 0.18em;
+            color: rgba(255, 255, 255, 0.42);
+            text-transform: uppercase;
+        }
+
+        .event-archive-pagination-btns {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.85rem;
+        }
+
+        .event-archive-page-btn {
+            padding: 0.78rem 2rem;
+            border-radius: 50px;
+            border: 1px solid rgba(43, 166, 72, 0.5);
+            background: rgba(43, 166, 72, 0.08);
+            color: #fff;
+            font-family: 'Syncopate', sans-serif;
+            font-size: 0.68rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            min-height: 44px;
+        }
+
+        .event-archive-page-btn:hover {
+            background: #2BA648;
+            border-color: #2BA648;
+            color: #000;
+            box-shadow: 0 0 22px rgba(43, 166, 72, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .event-archive-page-btn.secondary {
+            border-color: rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.03);
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .event-archive-page-btn.secondary:hover {
+            border-color: rgba(255, 255, 255, 0.45);
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            box-shadow: none;
+        }
+
+        /* Floating Velocity-Tilted Event Archive Preview Portal */
+        .event-archive-preview-portal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 176px;
+            z-index: 60;
+            pointer-events: none;
+            opacity: 0;
+            transform: translate3d(-999px, -999px, 0) scale(0.84);
+            will-change: transform, opacity;
+        }
+
+        .event-portal-frame {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #040705;
+            border: 1px solid rgba(43, 166, 72, 0.65);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 32px rgba(43, 166, 72, 0.25);
+        }
+
+        .event-portal-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: contrast(1.06) brightness(0.92);
+        }
+
+        .event-portal-scanline {
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                to bottom,
+                rgba(43, 166, 72, 0.05) 0px,
+                rgba(43, 166, 72, 0.05) 1px,
+                transparent 1px,
+                transparent 4px
+            );
+            pointer-events: none;
+        }
+
+        .event-portal-hud {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 0.55rem 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.92), transparent);
+            font-family: 'Syncopate', sans-serif;
+            font-size: 0.58rem;
+            letter-spacing: 0.16em;
+            color: #86EFAC;
+        }
+
+        @media (hover: none), (max-width: 1024px) {
+            .event-archive-preview-portal {
+                display: none !important;
+            }
+        }
+
+        @media (max-width: 860px) {
+            .event-archive-section {
+                padding: 4.5rem 1.15rem 5.5rem;
+            }
+            .event-archive-search-box {
+                max-width: 100%;
+                min-width: 0;
+            }
+            .event-archive-row {
+                grid-template-columns: 1fr;
+                gap: 1.15rem;
+                padding: 1.4rem;
+            }
+            .event-row-meta {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .event-row-visual {
+                justify-content: space-between;
+                gap: 1rem;
+            }
+            .event-row-thumb-box {
+                width: 120px;
+                height: 76px;
+            }
+        }
     </style>
 
         <!-- Global Navbar -->
@@ -1478,23 +2092,59 @@
                 <!-- Dynamic High End Event Cards Injected via JS -->
             </section>
 
-            <!-- Past Events Horizontal Strip -->
-            <section id="past-events-section"
-                class="w-full h-[100vh] bg-[#090909] relative overflow-hidden flex items-center pt-20 border-t border-white/10"
-                style="background: radial-gradient(circle at center, #151515 0%, #050505 100%);">
-                <div
-                    class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(43,166,72,0.1),transparent_50%)] pointer-events-none">
-                </div>
-                <div class="absolute top-12 left-6 md:left-20 z-20 pointer-events-none">
-                    <h2 class="font-syncopate text-3xl md:text-6xl text-transparent tracking-widest drop-shadow-[0_0_15px_rgba(255,255,255,0.1)]"
-                        style="-webkit-text-stroke: 1px rgba(255,255,255,0.4);">EVENT<br>ARCHIVE</h2>
-                </div>
-                <!-- Track for horizontal scrolling -->
-                <div id="past-events-track"
-                    class="flex gap-12 px-[10vw] pt-[10vh] h-[65vh] items-center relative z-10 will-change-transform">
-                    <!-- Dynamic Past Cards Injected via JS -->
+            <!-- Event Archive Menu -->
+            <section id="past-events-section" class="event-archive-section" aria-label="Event Archive">
+                <div class="event-archive-glow" aria-hidden="true"></div>
+                <div class="event-archive-inner">
+                    <div class="event-archive-header">
+                        <div class="event-archive-header-left">
+                            <div class="event-archive-tag">
+                                <span class="event-archive-tag-dot" aria-hidden="true"></span>
+                                <span>PAST RECORDS</span>
+                            </div>
+                            <h2 class="event-archive-title">EVENT ARCHIVE</h2>
+                            <p class="event-archive-sub">Browse, filter, and search previous hackathons, workshops, and coding events.</p>
+                        </div>
+
+                        <div class="event-archive-actions">
+                            <div class="event-archive-search-box">
+                                <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                </svg>
+                                <input type="text" id="event-archive-search-input" placeholder="SEARCH EVENTS..." autocomplete="off" aria-label="Search past events">
+                                <button type="button" id="event-archive-search-clear" class="event-search-clear-btn" aria-label="Clear search">&times;</button>
+                            </div>
+
+                            <div class="event-filters-wrapper" id="event-archive-filters" role="group" aria-label="Filter events by year">
+                                <div class="event-filter-active-pill" aria-hidden="true"></div>
+                                <button type="button" class="event-filter-btn active" data-year="ALL">All</button>
+                                <!-- Year filters populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="event-archive-list" class="event-archive-list">
+                        <!-- Dynamic Archive Rows Injected via JS -->
+                    </div>
+
+                    <div id="event-archive-footer" class="event-archive-footer-bar">
+                        <div id="event-archive-count" class="event-archive-count"></div>
+                        <div id="event-archive-pagination" class="event-archive-pagination-btns"></div>
+                    </div>
                 </div>
             </section>
+
+            <!-- Floating Hover Preview Portal (desktop only) -->
+            <div id="event-archive-preview-portal" class="event-archive-preview-portal" aria-hidden="true">
+                <div class="event-portal-frame">
+                    <img id="event-portal-img" src="" alt="">
+                    <div class="event-portal-scanline"></div>
+                    <div class="event-portal-hud">
+                        <span id="event-portal-meta">ARCHIVE</span>
+                        <span>VIEW &#8599;</span>
+                    </div>
+                </div>
+            </div>
 
         </div>
 
