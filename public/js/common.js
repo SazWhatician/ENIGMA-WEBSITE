@@ -1465,6 +1465,48 @@ const brutalEventsData = [
     { id: '07', title: "8 Bit Prompt", date: "NOV 22, 2025", img: "events-assets/8bitprompt.webp", status: "CLOSED", desc: "At *8 Bit Prompt*, creativity meets technology as young minds step into a world where ideas become creations. Through the power of prompting, participants will think, imagine, and build, discovering how the right words can transform simple thoughts into something extraordinary. Every prompt opens a new level, every idea sparks innovation, and every creator begins with a single thought.", link: null, closed: true }
 ];
 
+const EVENT_ARCHIVE_PAGE_SIZE = 6;
+
+function extractEventYear(dateStr) {
+    if (!dateStr) return 'OTHER';
+    const match = String(dateStr).match(/\b(19|20)\d{2}\b/);
+    return match ? match[0] : 'OTHER';
+}
+
+function escapeEventHtml(str) {
+    return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function filterArchivedEvents(events, yearFilter, searchQuery) {
+    const safeEvents = Array.isArray(events) ? events : [];
+    const activeYear = (yearFilter || 'ALL').toUpperCase();
+    const q = (searchQuery || '').trim().toLowerCase();
+
+    return safeEvents.filter((ev) => {
+        if (activeYear !== 'ALL' && extractEventYear(ev.date) !== activeYear) {
+            return false;
+        }
+        if (!q) return true;
+        const haystack = [ev.id, ev.title, ev.date, ev.status, ev.desc]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase();
+        return haystack.includes(q);
+    });
+}
+
+window._eventArchiveHelpers = {
+    PAGE_SIZE: EVENT_ARCHIVE_PAGE_SIZE,
+    extractEventYear,
+    escapeEventHtml,
+    filterArchivedEvents
+};
+
 
 // --- EVENTS 3D COMPUTER TERMINAL MODEL ---
 function ensureGLTFLoader() {
@@ -1778,26 +1820,362 @@ window.initEventsBrutalist = function () {
         });
     }
 
-    // 4. Inject Past Events
-    const pastTrack = document.getElementById('past-events-track');
-    if (pastTrack) {
-        pastTrack.innerHTML = '';
-        pastEvents.forEach((ev, i) => {
-            const trueIndex = i + 3; // Offset for full array
-            const card = document.createElement('div');
-            card.className = "past-card flex-shrink-0 w-[85vw] md:w-[30vw] h-full bg-[#0a0a0a] border border-white/5 rounded-3xl relative overflow-hidden group cursor-pointer transition-transform duration-500 hover:-translate-y-4";
-            card.onclick = () => window.openDetailViewStatic(trueIndex);
-            card.innerHTML = `
-                <img src="${ev.img}" class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-110 transition-all duration-700 ease-out filter grayscale-[50%] group-hover:grayscale-0" loading="lazy">
-                <div class="absolute inset-0 bg-gradient-to-t from-[#090909] via-[#090909]/40 to-transparent group-hover:via-[#090909]/20 transition-all duration-500"></div>
-                <div class="absolute bottom-0 left-0 w-full p-6 md:p-8 flex flex-col justify-end pointer-events-none">
-                    <div class="text-white/40 font-syncopate text-[9px] md:text-[10px] tracking-[2px] mb-2">${ev.date} • ${ev.status}</div>
-                    <h3 class="text-white font-syncopate text-xl md:text-3xl uppercase font-bold group-hover:text-orbitGreen transition-colors duration-300">${ev.title}</h3>
-                </div>
-            `;
-            pastTrack.appendChild(card);
-        });
+    // 4. Inject Past Events Archive Menu (Searchable, Filterable, Paginated)
+    const archiveSection = document.getElementById('past-events-section');
+    const archiveList = document.getElementById('event-archive-list');
+    const archiveFilters = document.getElementById('event-archive-filters');
+    const archiveSearchInput = document.getElementById('event-archive-search-input');
+    const archiveSearchClear = document.getElementById('event-archive-search-clear');
+    const archiveCountEl = document.getElementById('event-archive-count');
+    const archivePaginationEl = document.getElementById('event-archive-pagination');
+
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clampVal = (v, min, max) => Math.max(min, Math.min(max, v));
+    const archiveDampedEase = (t) => {
+        if (t <= 0) return 0;
+        if (t >= 1) return 1;
+        return 1 - Math.exp(-5.5 * t) * Math.cos(2.5 * Math.PI * t) * (1 - t);
+    };
+
+    const archiveState = {
+        year: 'ALL',
+        query: '',
+        visibleCount: EVENT_ARCHIVE_PAGE_SIZE
+    };
+
+    // Hover Preview Portal Controller (matches blog archive behavior)
+    let eventPortal = null;
+    const portalEl = document.getElementById('event-archive-preview-portal');
+    const portalImg = document.getElementById('event-portal-img');
+    const portalMeta = document.getElementById('event-portal-meta');
+
+    if (portalEl && typeof gsap !== 'undefined' && !prefersReducedMotion) {
+        const pxTo = gsap.quickTo(portalEl, 'x', { duration: 0.42, ease: 'power3.out' });
+        const pyTo = gsap.quickTo(portalEl, 'y', { duration: 0.42, ease: 'power3.out' });
+        const pRotTo = gsap.quickTo(portalEl, 'rotation', { duration: 0.5, ease: 'power3.out' });
+        let lastPointerX = 0;
+
+        eventPortal = {
+            show(ev, e) {
+                if (!ev || window.innerWidth <= 1024) return;
+                if (!ev.img) {
+                    if (portalImg) portalImg.removeAttribute('src');
+                    this.hide();
+                    return;
+                }
+                if (portalImg) portalImg.src = ev.img;
+                if (portalMeta) portalMeta.textContent = `${extractEventYear(ev.date)} // ${ev.status || 'ARCHIVED'}`;
+                lastPointerX = e.clientX;
+                pxTo(e.clientX + 26);
+                pyTo(e.clientY - 88);
+                gsap.to(portalEl, { opacity: 1, scale: 1, duration: 0.35, ease: 'expo.out', overwrite: 'auto' });
+            },
+            move(e) {
+                if (window.innerWidth <= 1024) return;
+                const vx = e.clientX - lastPointerX;
+                lastPointerX = e.clientX;
+                pxTo(e.clientX + 26);
+                pyTo(e.clientY - 88);
+                pRotTo(clampVal(vx * 0.45, -10, 10));
+            },
+            hide() {
+                pRotTo(0);
+                gsap.to(portalEl, { opacity: 0, scale: 0.84, duration: 0.25, ease: 'power2.in', overwrite: 'auto' });
+            }
+        };
     }
+    window._eventArchivePortal = eventPortal;
+
+    function moveEventFilterPill(activeBtn, immediate = false) {
+        if (!archiveFilters || !activeBtn) return;
+        let pill = archiveFilters.querySelector('.event-filter-active-pill');
+        if (!pill) {
+            pill = document.createElement('div');
+            pill.className = 'event-filter-active-pill';
+            pill.setAttribute('aria-hidden', 'true');
+            archiveFilters.prepend(pill);
+        }
+        const props = {
+            x: activeBtn.offsetLeft,
+            y: activeBtn.offsetTop,
+            width: activeBtn.offsetWidth,
+            height: activeBtn.offsetHeight
+        };
+        if (typeof gsap === 'undefined' || immediate || prefersReducedMotion) {
+            if (typeof gsap !== 'undefined') {
+                gsap.set(pill, props);
+            } else {
+                pill.style.transform = `translate3d(${props.x}px, ${props.y}px, 0)`;
+                pill.style.width = `${props.width}px`;
+                pill.style.height = `${props.height}px`;
+            }
+        } else {
+            gsap.to(pill, { ...props, duration: 0.52, ease: archiveDampedEase });
+        }
+    }
+
+    function refreshAfterArchiveChange() {
+        if (window.eventsLenis && typeof window.eventsLenis.resize === 'function') {
+            window.eventsLenis.resize();
+        }
+        if (typeof ScrollTrigger !== 'undefined') {
+            requestAnimationFrame(() => ScrollTrigger.refresh());
+        }
+    }
+
+    function buildEventArchiveRow(ev, displayIdx) {
+        const shortDesc = (ev.desc || '').split('\n\n')[0].replace(/\*/g, '');
+        const yearLabel = extractEventYear(ev.date);
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'event-archive-row';
+        row.dataset.eventId = ev.id;
+        row.setAttribute('aria-label', `Open details for ${ev.title}`);
+        row.setAttribute('data-cursor-hover', '');
+        row.innerHTML = `
+            <div class="event-row-meta">
+                <span class="event-row-num">${escapeEventHtml(String(displayIdx + 1).padStart(2, '0'))}</span>
+                <span class="event-row-date">${escapeEventHtml(ev.date)}</span>
+            </div>
+            <div class="event-row-info">
+                <div class="event-row-badges">
+                    <span class="event-row-status-pill">${escapeEventHtml(ev.status || 'ARCHIVED')}</span>
+                    <span class="event-row-year-tag">${escapeEventHtml(yearLabel)}</span>
+                </div>
+                <h3 class="event-row-title">${escapeEventHtml(ev.title)}</h3>
+                <p class="event-row-summary">${escapeEventHtml(shortDesc)}</p>
+            </div>
+            <div class="event-row-visual">
+                <div class="event-row-thumb-box">
+                    <img src="${escapeEventHtml(ev.img)}" alt="${escapeEventHtml(ev.title)}" class="event-row-thumb-img" loading="lazy">
+                </div>
+                <span class="event-row-arrow-btn" aria-hidden="true">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                    </svg>
+                </span>
+            </div>
+        `;
+
+        row.addEventListener('click', () => {
+            if (eventPortal) eventPortal.hide();
+            window.openDetailViewById(ev.id);
+        });
+
+        const arrowBtn = row.querySelector('.event-row-arrow-btn');
+        const axTo = (arrowBtn && typeof gsap !== 'undefined' && !prefersReducedMotion)
+            ? gsap.quickTo(arrowBtn, 'x', { duration: 0.35, ease: 'power3.out' })
+            : null;
+        const ayTo = (arrowBtn && typeof gsap !== 'undefined' && !prefersReducedMotion)
+            ? gsap.quickTo(arrowBtn, 'y', { duration: 0.35, ease: 'power3.out' })
+            : null;
+
+        row.addEventListener('pointerenter', (e) => {
+            if (eventPortal) eventPortal.show(ev, e);
+        });
+        row.addEventListener('pointermove', (e) => {
+            const rect = row.getBoundingClientRect();
+            row.style.setProperty('--rmx', `${e.clientX - rect.left}px`);
+            row.style.setProperty('--rmy', `${e.clientY - rect.top}px`);
+            if (eventPortal) eventPortal.move(e);
+            if (arrowBtn && axTo && ayTo) {
+                const ar = arrowBtn.getBoundingClientRect();
+                const dx = e.clientX - (ar.left + ar.width * 0.5);
+                const dy = e.clientY - (ar.top + ar.height * 0.5);
+                axTo(clampVal(dx * 0.12, -8, 8));
+                ayTo(clampVal(dy * 0.12, -8, 8));
+            }
+        });
+        row.addEventListener('pointerleave', () => {
+            if (eventPortal) eventPortal.hide();
+            if (axTo && ayTo) { axTo(0); ayTo(0); }
+        });
+
+        return row;
+    }
+
+    function renderEventArchive(animateRows = false) {
+        if (!archiveList) return;
+        if (eventPortal) eventPortal.hide();
+        const filtered = filterArchivedEvents(pastEvents, archiveState.year, archiveState.query);
+        const total = filtered.length;
+        const visibleItems = filtered.slice(0, archiveState.visibleCount);
+
+        archiveList.innerHTML = '';
+
+        if (total === 0) {
+            const hasFilters = archiveState.year !== 'ALL' || archiveState.query.trim().length > 0;
+            const emptyDiv = document.createElement('div');
+            emptyDiv.className = 'event-archive-empty';
+            const msg = pastEvents.length === 0
+                ? 'NO PAST EVENTS ARCHIVED YET'
+                : `NO EVENTS MATCH CRITERIA [ YEAR: ${archiveState.year}${archiveState.query.trim() ? ` // QUERY: "${archiveState.query.trim()}"` : ''} ]`;
+            const msgEl = document.createElement('p');
+            msgEl.className = 'event-archive-empty-text';
+            msgEl.textContent = msg;
+            emptyDiv.appendChild(msgEl);
+
+            if (hasFilters) {
+                const resetBtn = document.createElement('button');
+                resetBtn.type = 'button';
+                resetBtn.className = 'event-archive-page-btn secondary';
+                resetBtn.textContent = 'CLEAR FILTERS';
+                resetBtn.addEventListener('click', () => {
+                    archiveState.year = 'ALL';
+                    archiveState.query = '';
+                    archiveState.visibleCount = EVENT_ARCHIVE_PAGE_SIZE;
+                    if (archiveSearchInput) archiveSearchInput.value = '';
+                    if (archiveSearchClear) archiveSearchClear.style.display = 'none';
+                    if (archiveFilters) {
+                        archiveFilters.querySelectorAll('.event-filter-btn').forEach((b) => {
+                            b.classList.toggle('active', b.dataset.year === 'ALL');
+                        });
+                        const allBtn = archiveFilters.querySelector('.event-filter-btn[data-year="ALL"]');
+                        if (allBtn) moveEventFilterPill(allBtn, false);
+                    }
+                    renderEventArchive(true);
+                });
+                emptyDiv.appendChild(resetBtn);
+            }
+            archiveList.appendChild(emptyDiv);
+        } else {
+            const frag = document.createDocumentFragment();
+            visibleItems.forEach((ev, idx) => {
+                frag.appendChild(buildEventArchiveRow(ev, idx));
+            });
+            archiveList.appendChild(frag);
+
+            if (animateRows && typeof gsap !== 'undefined' && !prefersReducedMotion) {
+                gsap.fromTo(
+                    archiveList.querySelectorAll('.event-archive-row'),
+                    { opacity: 0, y: 18 },
+                    { opacity: 1, y: 0, duration: 0.42, stagger: 0.04, ease: 'power3.out', clearProps: 'transform' }
+                );
+            }
+        }
+
+        if (archiveCountEl) {
+            if (pastEvents.length === 0) {
+                archiveCountEl.textContent = '';
+            } else {
+                archiveCountEl.textContent = `SHOWING ${visibleItems.length} OF ${total} ARCHIVED ${total === 1 ? 'EVENT' : 'EVENTS'}`;
+            }
+        }
+
+        if (archivePaginationEl) {
+            archivePaginationEl.innerHTML = '';
+            const remaining = total - visibleItems.length;
+            if (remaining > 0) {
+                const nextBatch = Math.min(remaining, EVENT_ARCHIVE_PAGE_SIZE);
+                const moreBtn = document.createElement('button');
+                moreBtn.type = 'button';
+                moreBtn.id = 'event-archive-show-more';
+                moreBtn.className = 'event-archive-page-btn';
+                moreBtn.textContent = `SHOW MORE (+${nextBatch})`;
+                moreBtn.addEventListener('click', () => {
+                    archiveState.visibleCount += EVENT_ARCHIVE_PAGE_SIZE;
+                    renderEventArchive(false);
+                });
+                archivePaginationEl.appendChild(moreBtn);
+            }
+            if (total > EVENT_ARCHIVE_PAGE_SIZE && visibleItems.length > EVENT_ARCHIVE_PAGE_SIZE) {
+                const lessBtn = document.createElement('button');
+                lessBtn.type = 'button';
+                lessBtn.id = 'event-archive-show-less';
+                lessBtn.className = 'event-archive-page-btn secondary';
+                lessBtn.textContent = 'SHOW LESS';
+                lessBtn.addEventListener('click', () => {
+                    archiveState.visibleCount = EVENT_ARCHIVE_PAGE_SIZE;
+                    renderEventArchive(true);
+                    if (archiveSection) {
+                        if (window.eventsLenis && typeof window.eventsLenis.scrollTo === 'function') {
+                            window.eventsLenis.scrollTo(archiveSection, { immediate: prefersReducedMotion });
+                        } else {
+                            archiveSection.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+                        }
+                    }
+                });
+                archivePaginationEl.appendChild(lessBtn);
+            }
+        }
+
+        refreshAfterArchiveChange();
+    }
+
+    if (archiveFilters) {
+        const yearSet = new Set();
+        pastEvents.forEach((ev) => yearSet.add(extractEventYear(ev.date)));
+        const sortedYears = Array.from(yearSet).sort((a, b) => {
+            if (a === 'OTHER') return 1;
+            if (b === 'OTHER') return -1;
+            return b.localeCompare(a);
+        });
+        const years = ['ALL', ...sortedYears];
+        archiveFilters.innerHTML = `<div class="event-filter-active-pill" aria-hidden="true"></div>` +
+            years.map((yr) => {
+                const label = yr === 'ALL' ? 'All' : yr;
+                const active = archiveState.year === yr ? 'active' : '';
+                return `<button type="button" class="event-filter-btn ${active}" data-year="${escapeEventHtml(yr)}">${escapeEventHtml(label)}</button>`;
+            }).join('');
+
+        archiveFilters.querySelectorAll('.event-filter-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const year = btn.dataset.year;
+                if (archiveState.year === year) return;
+                archiveState.year = year;
+                archiveState.visibleCount = EVENT_ARCHIVE_PAGE_SIZE;
+                archiveFilters.querySelectorAll('.event-filter-btn').forEach((b) => b.classList.remove('active'));
+                btn.classList.add('active');
+                moveEventFilterPill(btn, false);
+                renderEventArchive(true);
+            });
+        });
+
+        const initialActiveBtn = archiveFilters.querySelector('.event-filter-btn.active');
+        requestAnimationFrame(() => moveEventFilterPill(initialActiveBtn, true));
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => {
+                if (!document.body.contains(archiveFilters)) return;
+                const currentActive = archiveFilters.querySelector('.event-filter-btn.active');
+                if (currentActive) moveEventFilterPill(currentActive, true);
+            });
+        }
+        window._eventArchiveResizeHandler = () => {
+            if (!document.body.contains(archiveFilters)) return;
+            if (eventPortal && window.innerWidth <= 1024) eventPortal.hide();
+            const currentActive = archiveFilters.querySelector('.event-filter-btn.active');
+            if (currentActive) moveEventFilterPill(currentActive, true);
+        };
+        window.addEventListener('resize', window._eventArchiveResizeHandler, { passive: true });
+    }
+
+    if (archiveSearchInput) {
+        window._eventArchiveSearchInputEl = archiveSearchInput;
+        window._eventArchiveSearchInputHandler = (e) => {
+            archiveState.query = e.target.value;
+            archiveState.visibleCount = EVENT_ARCHIVE_PAGE_SIZE;
+            if (archiveSearchClear) archiveSearchClear.style.display = archiveState.query ? 'block' : 'none';
+            renderEventArchive(true);
+        };
+        archiveSearchInput.addEventListener('input', window._eventArchiveSearchInputHandler);
+    }
+
+    if (archiveSearchClear) {
+        window._eventArchiveSearchClearEl = archiveSearchClear;
+        window._eventArchiveSearchClearHandler = () => {
+            if (archiveSearchInput) {
+                archiveSearchInput.value = '';
+                archiveSearchInput.focus();
+            }
+            archiveState.query = '';
+            archiveState.visibleCount = EVENT_ARCHIVE_PAGE_SIZE;
+            archiveSearchClear.style.display = 'none';
+            renderEventArchive(true);
+        };
+        archiveSearchClear.addEventListener('click', window._eventArchiveSearchClearHandler);
+    }
+
+    renderEventArchive(false);
 
     // --- ANIMATIONS ---
     if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
@@ -1887,36 +2265,16 @@ window.initEventsBrutalist = function () {
             });
         }
 
-        // Past Events Horiz Scroll
-        const track = document.getElementById('past-events-track');
-        if (track && pastEvents.length > 0) {
-            function getScrollAmount() {
-                let trackWidth = track.scrollWidth;
-                return -(trackWidth - window.innerWidth + window.innerWidth * 0.1);
-            }
-            const tween = gsap.to(track, {
-                x: getScrollAmount,
-                ease: "none"
-            });
+        // Subtle velocity-coupled skew across the archive menu (matches blog archive)
+        if (archiveSection && archiveList && !prefersReducedMotion) {
+            const archiveSkewSetter = gsap.quickTo(archiveList, 'skewY', { duration: 0.45, ease: 'power3.out' });
             ScrollTrigger.create({
-                trigger: "#past-events-section",
-                start: "top top",
-                end: () => `+=${getScrollAmount() * -1}`,
-                pin: true,
-                animation: tween,
-                scrub: 1,
-                invalidateOnRefresh: true,
-                onUpdate: self => {
-                    const progress = self.progress;
-                    const cards = track.querySelectorAll('.past-card');
-                    cards.forEach((c, i) => {
-                        const cardPos = i / cards.length;
-                        if (progress > cardPos - 0.2 && progress < cardPos + 0.2) {
-                            gsap.to(c, { scale: 1, filter: 'brightness(1)', duration: 0.5 });
-                        } else {
-                            gsap.to(c, { scale: 0.95, filter: 'brightness(0.5)', duration: 0.5 });
-                        }
-                    });
+                trigger: '#past-events-section',
+                start: 'top bottom',
+                end: 'bottom top',
+                onUpdate: (self) => {
+                    const skew = clampVal(self.getVelocity() / -950, -2.6, 2.6);
+                    archiveSkewSetter(skew);
                 }
             });
         }
@@ -1924,6 +2282,10 @@ window.initEventsBrutalist = function () {
 
     window.openDetailViewStatic = function (index) {
         const data = brutalEventsData[index];
+        if (data) openDetailView(data, null);
+    };
+    window.openDetailViewById = function (id) {
+        const data = brutalEventsData.find((ev) => ev.id === id);
         if (data) openDetailView(data, null);
     };
     // 8. Detail View Logic
@@ -2176,6 +2538,18 @@ window.cleanupEventsBrutalist = function () {
     if (window.introReqId) { cancelAnimationFrame(window.introReqId); window.introReqId = null; }
     if (window.introMouseMove) { document.removeEventListener('mousemove', window.introMouseMove); window.introMouseMove = null; }
     if (window.introResize) { window.removeEventListener('resize', window.introResize); window.introResize = null; }
+    if (window._eventArchiveResizeHandler) { window.removeEventListener('resize', window._eventArchiveResizeHandler); window._eventArchiveResizeHandler = null; }
+    if (window._eventArchiveSearchInputEl && window._eventArchiveSearchInputHandler) {
+        window._eventArchiveSearchInputEl.removeEventListener('input', window._eventArchiveSearchInputHandler);
+    }
+    window._eventArchiveSearchInputEl = null;
+    window._eventArchiveSearchInputHandler = null;
+    if (window._eventArchiveSearchClearEl && window._eventArchiveSearchClearHandler) {
+        window._eventArchiveSearchClearEl.removeEventListener('click', window._eventArchiveSearchClearHandler);
+    }
+    window._eventArchiveSearchClearEl = null;
+    window._eventArchiveSearchClearHandler = null;
+    if (window._eventArchivePortal) { window._eventArchivePortal.hide(); window._eventArchivePortal = null; }
     if (window.cleanupEventsTerminalModel) window.cleanupEventsTerminalModel();
 
     // Clear scramblers
